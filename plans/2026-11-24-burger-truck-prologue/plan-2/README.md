@@ -10,7 +10,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `first-shift-tutorial` | Playable first shift: tutorial, service and closing conversation | P1, P2 | A, B, C, D (1) | `npm run typecheck`, `npm test` (P1 acceptance 1–4, P2 acceptance) and `npm run build` green | ⬜ | wave 1 | | |
+| F1 | `first-shift-tutorial` | Playable first shift: tutorial, service and closing conversation | P1, P2 | A, B, C, D (1) | `npm run typecheck`, `npm test` (P1 acceptance 1–4, P2 acceptance) and `npm run build` green | 🔄 | wave 1 | | |
 | F2 | `evening-exploration` | Evening exploration with state-dependent NPC menus and conversion | P3, P4 | E, F (2) | the same check green, incl. `tests/integration/evening-flow.test.ts` and `tests/content/discovery-tone.test.ts` | ⬜ | wave 2 | | |
 | F3 | `first-replenishment-feedback` | First replenishment: notices, quest completion, achievement, chimes | P5 | G, H (3) | the same check green, incl. `tests/ui/feedback.test.ts` and `tests/integration/first-replenishment.test.ts` | ⬜ | wave 3 | | |
 
@@ -20,7 +20,7 @@ Merged: short hash of the merge commit into the main branch.
 
 | Wave | File | Tasks | Status |
 |---|---|---|---|
-| 1 | `waves/w01.md` | A, B, C, D (after A, B, C) | ⬜ |
+| 1 | `waves/w01.md` | A, B, C, D (after A, B, C) | 🔄 since 2026-11-24 16:43 |
 | 2 | `waves/w02.md` | E, F (after E) | ⬜ |
 | 3 | `waves/w03.md` | G, H | ⬜ |
 
@@ -28,10 +28,10 @@ Merged: short hash of the merge commit into the main branch.
 
 | ID | Slug | Feature | Wave | Complexity | Status |
 |---|---|---|---|---|---|
-| A | `scene-layout-model` | F1 | 1 | medium | ⬜ |
-| B | `first-shift-content` | F1 | 1 | medium | ⬜ |
-| C | `hud-dialogue-toasts` | F1 | 1 | medium | ⬜ |
-| D | `game-view-wiring` | F1 | 1 | medium | ⬜ |
+| A | `scene-layout-model` | F1 | 1 | medium | 🔄 |
+| B | `first-shift-content` | F1 | 1 | medium | 🔄 |
+| C | `hud-dialogue-toasts` | F1 | 1 | medium | 🔄 |
+| D | `game-view-wiring` | F1 | 1 | medium | 🔄 |
 | E | `evening-npc-content` | F2 | 2 | medium | ⬜ |
 | F | `evening-flow-test` | F2 | 2 | medium | ⬜ |
 | G | `feedback-chimes-pulse` | F3 | 3 | medium | ⬜ |
