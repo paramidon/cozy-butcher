@@ -195,3 +195,23 @@
 Не переписывать существующие рабочие системы без обоснованной необходимости.
 
 Не расширять объём задачи за счёт дополнительных механик, не предусмотренных данным описанием.
+
+## Overview
+
+| P | Player or system outcome | Cluster |
+|---|---|---|
+| P1 | Learn every food station and serve paying customers | Playable prologue |
+| P2 | Close the truck and receive the supplier quest | Playable prologue |
+| P3 | Explore the location and interact with characters and equipment | Playable prologue |
+| P4 | Discover a new resource source through experimentation | Playable prologue |
+| P5 | See stock, quest and achievement feedback on first replenishment | Playable prologue |
+| P6 | See the sunrise and return to trading with a higher target | Playable prologue |
+| P7 | Repeat preparation, trade, exploration and overnight rollover | Shared systems |
+| P8 | Restore progress and reuse configurable systems across days | Shared systems |
+
+## Clusters
+
+| Cluster | Scope | Problems |
+|---|---|---|
+| Playable prologue | Player-facing scenes, interactions and presentation | P1–P6 |
+| Shared systems | Runtime, persistence and recurring simulation | P7–P8 |
