@@ -1,0 +1,23 @@
+{
+  "resources": [
+    { "id": "meat", "name": "Мясо", "initial": 10 },
+    { "id": "bun", "name": "Булочки", "initial": 10 }
+  ],
+  "phases": [
+    { "id": "morning", "name": "Утро", "next": "day", "advanceWhen": [], "onEnter": [] },
+    { "id": "day", "name": "День", "next": "evening", "advanceWhen": [], "onEnter": [] },
+    { "id": "evening", "name": "Вечер", "next": "night", "advanceWhen": [], "onEnter": [] },
+    { "id": "night", "name": "Ночь", "next": null, "advanceWhen": [], "onEnter": [] }
+  ],
+  "dayStartPhase": "morning",
+  "startMoney": 0,
+  "settings": { "salesTarget": 10 },
+  "strings": { "cancel": "Отмена" },
+  "actions": [],
+  "entities": [],
+  "instances": [],
+  "dialogues": [],
+  "quests": [],
+  "achievements": [],
+  "triggers": []
+}
