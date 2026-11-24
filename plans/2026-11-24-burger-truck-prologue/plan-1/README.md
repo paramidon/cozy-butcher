@@ -10,7 +10,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `game-state-foundation` | Reusable game state, content config and save recovery | P8 | A, B, C (1), D, E, F, G, H (2) | `npm run typecheck`, `npm test` (acceptance tests 1–9 of the solution, incl. `tests/integration/prologue-save.test.ts`) and `npm run build` green | ⬜ | wave 1 | | |
+| F1 | `game-state-foundation` | Reusable game state, content config and save recovery | P8 | A, B, C (1), D, E, F, G, H (2) | `npm run typecheck`, `npm test` (acceptance tests 1–9 of the solution, incl. `tests/integration/prologue-save.test.ts`) and `npm run build` green | ✅ merged | | `feat/burger-truck-prologue-p1/F1-game-state-foundation` | b718629 |
 
 Merged: short hash of the merge commit into the main branch.
 
@@ -18,21 +18,21 @@ Merged: short hash of the merge commit into the main branch.
 
 | Wave | File | Tasks | Status |
 |---|---|---|---|
-| 1 | `waves/w01.md` | A, B (after A), C (after A) | ⬜ |
-| 2 | `waves/w02.md` | D, E (after D), F (after D), G (after D), H (after D, E, F, G) | ⬜ |
+| 1 | `waves/w01.md` | A, B (after A), C (after A) | ✅ |
+| 2 | `waves/w02.md` | D, E (after D), F (after D), G (after D), H (after D, E, F, G) | ✅ |
 
 ## Tasks
 
 | ID | Slug | Feature | Wave | Complexity | Status |
 |---|---|---|---|---|---|
-| A | `scaffold-core-contracts` | F1 | 1 | medium | ⬜ |
-| B | `content-validation` | F1 | 1 | medium | ⬜ |
-| C | `conditions-effects-engine` | F1 | 1 | medium | ⬜ |
-| D | `world-save-pipeline` | F1 | 2 | medium | ⬜ |
-| E | `interaction-menu-system` | F1 | 2 | medium | ⬜ |
-| F | `dialogue-progress-systems` | F1 | 2 | medium | ⬜ |
-| G | `day-phase-cycle` | F1 | 2 | medium | ⬜ |
-| H | `boot-shell-integration` | F1 | 2 | medium | ⬜ |
+| A | `scaffold-core-contracts` | F1 | 1 | medium | ✅ |
+| B | `content-validation` | F1 | 1 | medium | ✅ |
+| C | `conditions-effects-engine` | F1 | 1 | medium | ✅ |
+| D | `world-save-pipeline` | F1 | 2 | medium | ✅ |
+| E | `interaction-menu-system` | F1 | 2 | medium | ✅ |
+| F | `dialogue-progress-systems` | F1 | 2 | medium | ✅ |
+| G | `day-phase-cycle` | F1 | 2 | medium | ✅ |
+| H | `boot-shell-integration` | F1 | 2 | medium | ✅ |
 
 Files, prompts and dependencies are in the wave files. Branch names, statuses and their rules:
 `wave-plan/layout.md` of the wave skills. Marks are committed on the tracking branch `plan/burger-truck-prologue-p1`
