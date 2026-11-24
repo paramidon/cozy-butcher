@@ -1,0 +1,258 @@
+/* Cozy Butcher game stylesheet: warm pastel palette, rounded corners. */
+:root {
+  --cream: #fff6e5;
+  --truck: #ffd6a5;
+  --street: #cdeac0;
+  --accent: #ff8fab;
+  --ink: #5a3e36;
+  --sunset: #ffd8be;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+}
+
+.game {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px;
+}
+
+.scene {
+  position: relative;
+  flex: none;
+  background: var(--cream);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(90, 62, 54, 0.15);
+  transition: background 0.6s;
+}
+
+.scene.phase-evening {
+  background: var(--sunset);
+}
+
+.area {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--street);
+  border: 2px dashed rgba(90, 62, 54, 0.2);
+  font-size: 13px;
+  padding: 6px 10px;
+  opacity: 0.9;
+}
+
+.area[data-area='truck'],
+.area.area-truck {
+  background: var(--truck);
+}
+
+.entity {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s;
+}
+
+.entity:hover {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.player {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 34px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hud {
+  width: 240px;
+  box-sizing: border-box;
+  padding: 14px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(90, 62, 54, 0.15);
+}
+
+.hud-day {
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.hud-money {
+  margin: 6px 0 10px;
+  color: #b85c78;
+  font-size: 16px;
+}
+
+.hud-resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  background: var(--truck);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+
+.hud-objectives-title {
+  margin: 14px 0 6px;
+  font-size: 14px;
+}
+
+.hud-quests {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.hud-advance {
+  margin-top: 14px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.hud-advance:disabled {
+  background: #e6d5cf;
+  color: #a08c85;
+  cursor: not-allowed;
+}
+
+.dialogue {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: min(560px, 90vw);
+  box-sizing: border-box;
+  padding: 14px 18px;
+  background: #fff;
+  border: 3px solid var(--accent);
+  border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(90, 62, 54, 0.25);
+  z-index: 20;
+}
+
+.dialogue[hidden] {
+  display: none;
+}
+
+.dialogue-speaker {
+  font-weight: bold;
+  color: #b85c78;
+  margin-bottom: 4px;
+}
+
+.dialogue-text {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.dialogue-next {
+  display: block;
+  margin-left: auto;
+  padding: 6px 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.menu {
+  position: absolute;
+  z-index: 15;
+  min-width: 170px;
+  padding: 8px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(90, 62, 54, 0.25);
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menu button {
+  display: block;
+  width: 100%;
+  margin: 3px 0;
+  padding: 7px 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--truck);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button:disabled {
+  background: #eee6e0;
+  color: #a8978f;
+  cursor: not-allowed;
+}
+
+.toasts {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.toast {
+  max-width: 280px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff;
+  border-left: 6px solid var(--accent);
+  box-shadow: 0 4px 12px rgba(90, 62, 54, 0.2);
+  font-size: 14px;
+}
+
+.toast-info {
+  border-left-color: #8ecae6;
+}
+
+.toast-success {
+  border-left-color: #8fd19e;
+}
+
+.toast-quest {
+  border-left-color: var(--accent);
+}
+
+.toast-achievement {
+  border-left-color: #f4c95d;
+}
+
+.toast-resource {
+  border-left-color: var(--truck);
+}
