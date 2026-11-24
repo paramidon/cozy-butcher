@@ -1,23 +1,796 @@
 {
   "resources": [
-    { "id": "meat", "name": "Мясо", "initial": 10 },
-    { "id": "bun", "name": "Булочки", "initial": 10 }
+    {
+      "id": "meat",
+      "name": "Мясо",
+      "initial": 3
+    },
+    {
+      "id": "mince",
+      "name": "Фарш",
+      "initial": 0
+    },
+    {
+      "id": "patty",
+      "name": "Котлеты",
+      "initial": 0
+    },
+    {
+      "id": "bun",
+      "name": "Булочки",
+      "initial": 3
+    },
+    {
+      "id": "tomato",
+      "name": "Помидоры",
+      "initial": 2
+    },
+    {
+      "id": "tomato_slices",
+      "name": "Ломтики помидора",
+      "initial": 0
+    },
+    {
+      "id": "burger",
+      "name": "Бургеры",
+      "initial": 0
+    }
   ],
   "phases": [
-    { "id": "morning", "name": "Утро", "next": "day", "advanceWhen": [], "onEnter": [] },
-    { "id": "day", "name": "День", "next": "evening", "advanceWhen": [], "onEnter": [] },
-    { "id": "evening", "name": "Вечер", "next": "night", "advanceWhen": [], "onEnter": [] },
-    { "id": "night", "name": "Ночь", "next": null, "advanceWhen": [], "onEnter": [] }
+    {
+      "id": "morning",
+      "name": "Утро",
+      "next": "day",
+      "advanceWhen": [
+        {
+          "type": "questStatus",
+          "quest": "tut_slice",
+          "status": "completed"
+        }
+      ],
+      "onEnter": []
+    },
+    {
+      "id": "day",
+      "name": "День",
+      "next": "evening",
+      "advanceWhen": [
+        {
+          "type": "entityState",
+          "entity": "customer_1",
+          "state": "paid"
+        },
+        {
+          "type": "entityState",
+          "entity": "customer_2",
+          "state": "paid"
+        },
+        {
+          "type": "entityState",
+          "entity": "customer_3",
+          "state": "paid"
+        }
+      ],
+      "onEnter": []
+    },
+    {
+      "id": "evening",
+      "name": "Вечер",
+      "next": "night",
+      "advanceWhen": [
+        {
+          "type": "questStatus",
+          "quest": "find_supplier",
+          "status": "completed"
+        }
+      ],
+      "onEnter": []
+    },
+    {
+      "id": "night",
+      "name": "Ночь",
+      "next": null,
+      "advanceWhen": [],
+      "onEnter": []
+    }
   ],
   "dayStartPhase": "morning",
   "startMoney": 0,
-  "settings": { "salesTarget": 10 },
-  "strings": { "cancel": "Отмена" },
-  "actions": [],
-  "entities": [],
-  "instances": [],
-  "dialogues": [],
-  "quests": [],
+  "settings": {
+    "salesTarget": 10
+  },
+  "strings": {
+    "cancel": "Отмена",
+    "phase.advance.morning": "Открыть фургон",
+    "phase.advance.day": "Закрыть фургон",
+    "phase.advance.evening": "Закончить вечер",
+    "phase.advance.night": "Лечь спать",
+    "dialogue.next": "Далее",
+    "dialogue.end": "Закончить",
+    "hint.tooFar": "Подойдите ближе",
+    "hud.day": "День",
+    "hud.objectives": "Задания"
+  },
+  "actions": [
+    {
+      "id": "check_stock",
+      "label": "Проверить запасы",
+      "requires": [],
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "stock_checked",
+          "value": true
+        },
+        {
+          "type": "notify",
+          "kind": "info",
+          "text": "Всё на месте! Запасы видны на панели слева."
+        }
+      ]
+    },
+    {
+      "id": "grind_meat",
+      "label": "Перемолоть мясо",
+      "requires": [
+        {
+          "type": "resourceAtLeast",
+          "resource": "meat",
+          "amount": 1
+        }
+      ],
+      "effects": [
+        {
+          "type": "addResource",
+          "resource": "meat",
+          "amount": -1
+        },
+        {
+          "type": "addResource",
+          "resource": "mince",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "grill_patty",
+      "label": "Пожарить котлету",
+      "requires": [
+        {
+          "type": "resourceAtLeast",
+          "resource": "mince",
+          "amount": 1
+        }
+      ],
+      "effects": [
+        {
+          "type": "addResource",
+          "resource": "mince",
+          "amount": -1
+        },
+        {
+          "type": "addResource",
+          "resource": "patty",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "slice_tomato",
+      "label": "Нарезать помидор",
+      "requires": [
+        {
+          "type": "resourceAtLeast",
+          "resource": "tomato",
+          "amount": 1
+        }
+      ],
+      "effects": [
+        {
+          "type": "addResource",
+          "resource": "tomato",
+          "amount": -1
+        },
+        {
+          "type": "addResource",
+          "resource": "tomato_slices",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "assemble_burger",
+      "label": "Собрать бургер",
+      "requires": [
+        {
+          "type": "resourceAtLeast",
+          "resource": "bun",
+          "amount": 1
+        },
+        {
+          "type": "resourceAtLeast",
+          "resource": "patty",
+          "amount": 1
+        },
+        {
+          "type": "resourceAtLeast",
+          "resource": "tomato_slices",
+          "amount": 1
+        }
+      ],
+      "effects": [
+        {
+          "type": "addResource",
+          "resource": "bun",
+          "amount": -1
+        },
+        {
+          "type": "addResource",
+          "resource": "patty",
+          "amount": -1
+        },
+        {
+          "type": "addResource",
+          "resource": "tomato_slices",
+          "amount": -1
+        },
+        {
+          "type": "addResource",
+          "resource": "burger",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "take_order",
+      "label": "Принять заказ",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "day"
+        }
+      ],
+      "effects": [
+        {
+          "type": "setEntityState",
+          "entity": "$target",
+          "state": "ordered"
+        },
+        {
+          "type": "setFlag",
+          "flag": "order_taken",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "serve_order",
+      "label": "Отдать бургер",
+      "requires": [
+        {
+          "type": "resourceAtLeast",
+          "resource": "burger",
+          "amount": 1
+        }
+      ],
+      "effects": [
+        {
+          "type": "addResource",
+          "resource": "burger",
+          "amount": -1
+        },
+        {
+          "type": "setEntityState",
+          "entity": "$target",
+          "state": "served"
+        },
+        {
+          "type": "setFlag",
+          "flag": "order_served",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "take_payment",
+      "label": "Получить оплату",
+      "requires": [],
+      "effects": [
+        {
+          "type": "addMoney",
+          "amount": 5
+        },
+        {
+          "type": "setEntityState",
+          "entity": "$target",
+          "state": "paid"
+        },
+        {
+          "type": "setEntityLocation",
+          "entity": "$target",
+          "location": "offstage"
+        },
+        {
+          "type": "setFlag",
+          "flag": "payment_taken",
+          "value": true
+        },
+        {
+          "type": "notify",
+          "kind": "success",
+          "text": "+5 ₽. Спасибо, приходите ещё!"
+        }
+      ]
+    },
+    {
+      "id": "talk_boss",
+      "label": "Поговорить",
+      "requires": [],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "boss_chat"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "fridge",
+      "name": "Холодильник",
+      "kind": "station",
+      "initialState": "idle",
+      "states": {
+        "idle": {
+          "actions": [
+            "check_stock"
+          ]
+        }
+      }
+    },
+    {
+      "id": "grinder",
+      "name": "Мясорубка",
+      "kind": "station",
+      "initialState": "idle",
+      "states": {
+        "idle": {
+          "actions": [
+            "grind_meat"
+          ]
+        }
+      }
+    },
+    {
+      "id": "grill",
+      "name": "Гриль",
+      "kind": "station",
+      "initialState": "idle",
+      "states": {
+        "idle": {
+          "actions": [
+            "grill_patty"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cutting_board",
+      "name": "Разделочная доска",
+      "kind": "station",
+      "initialState": "idle",
+      "states": {
+        "idle": {
+          "actions": [
+            "slice_tomato"
+          ]
+        }
+      }
+    },
+    {
+      "id": "assembly_table",
+      "name": "Стол сборки",
+      "kind": "station",
+      "initialState": "idle",
+      "states": {
+        "idle": {
+          "actions": [
+            "assemble_burger"
+          ]
+        }
+      }
+    },
+    {
+      "id": "boss",
+      "name": "Начальник",
+      "kind": "npc",
+      "initialState": "present",
+      "states": {
+        "present": {
+          "actions": [
+            "talk_boss"
+          ]
+        }
+      }
+    },
+    {
+      "id": "customer",
+      "name": "Покупатель",
+      "kind": "customer",
+      "initialState": "waiting",
+      "states": {
+        "waiting": {
+          "actions": [
+            "take_order"
+          ]
+        },
+        "ordered": {
+          "actions": [
+            "serve_order"
+          ]
+        },
+        "served": {
+          "actions": [
+            "take_payment"
+          ]
+        },
+        "paid": {
+          "actions": []
+        }
+      }
+    }
+  ],
+  "instances": [
+    {
+      "id": "fridge",
+      "def": "fridge",
+      "location": "truck"
+    },
+    {
+      "id": "grinder",
+      "def": "grinder",
+      "location": "truck"
+    },
+    {
+      "id": "grill",
+      "def": "grill",
+      "location": "truck"
+    },
+    {
+      "id": "cutting_board",
+      "def": "cutting_board",
+      "location": "truck"
+    },
+    {
+      "id": "assembly_table",
+      "def": "assembly_table",
+      "location": "truck"
+    },
+    {
+      "id": "boss",
+      "def": "boss",
+      "location": "truck"
+    },
+    {
+      "id": "customer_1",
+      "def": "customer",
+      "location": "counter"
+    },
+    {
+      "id": "customer_2",
+      "def": "customer",
+      "location": "counter"
+    },
+    {
+      "id": "customer_3",
+      "def": "customer",
+      "location": "counter"
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "boss_welcome",
+      "once": true,
+      "lines": [
+        {
+          "speaker": "Начальник",
+          "text": "Доброе утро! Добро пожаловать в наш фургончик!"
+        },
+        {
+          "speaker": "Начальник",
+          "text": "Сегодня твой первый день. Я всё покажу."
+        },
+        {
+          "speaker": "Начальник",
+          "text": "Начни с холодильника — проверь, что у нас есть."
+        }
+      ],
+      "onEnd": [
+        {
+          "type": "startQuest",
+          "quest": "tut_stock"
+        }
+      ]
+    },
+    {
+      "id": "boss_chat",
+      "once": false,
+      "lines": [
+        {
+          "speaker": "Начальник",
+          "text": "Работаем, работаем! Покупатели ждут."
+        }
+      ],
+      "onEnd": []
+    },
+    {
+      "id": "boss_closing",
+      "once": true,
+      "lines": [
+        {
+          "speaker": "Начальник",
+          "text": "Отличная работа! Для первого дня очень даже неплохо. Правда, есть небольшая проблема. Мясо закончилось."
+        },
+        {
+          "speaker": "Игрок",
+          "text": "Нужно заказать ещё?"
+        },
+        {
+          "speaker": "Начальник",
+          "text": "Денег тоже нет."
+        },
+        {
+          "speaker": "Игрок",
+          "text": "А где мне взять мясо?"
+        },
+        {
+          "speaker": "Начальник",
+          "text": "Где хочешь, там и бери. Поузнавай у людей. Прояви инициативу!"
+        }
+      ],
+      "onEnd": [
+        {
+          "type": "setEntityLocation",
+          "entity": "boss",
+          "location": "offstage"
+        },
+        {
+          "type": "startQuest",
+          "quest": "find_supplier"
+        },
+        {
+          "type": "notify",
+          "kind": "quest",
+          "text": "Новое задание: Найти поставщика"
+        }
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "tut_stock",
+      "title": "Обучение",
+      "goal": "Загляните в холодильник и проверьте запасы.",
+      "completeWhen": [
+        {
+          "type": "flag",
+          "flag": "stock_checked",
+          "value": true
+        }
+      ],
+      "onComplete": [
+        {
+          "type": "startQuest",
+          "quest": "tut_grind"
+        }
+      ]
+    },
+    {
+      "id": "tut_grind",
+      "title": "Обучение",
+      "goal": "Перемелите мясо в мясорубке.",
+      "completeWhen": [
+        {
+          "type": "resourceAtLeast",
+          "resource": "mince",
+          "amount": 1
+        }
+      ],
+      "onComplete": [
+        {
+          "type": "startQuest",
+          "quest": "tut_grill"
+        }
+      ]
+    },
+    {
+      "id": "tut_grill",
+      "title": "Обучение",
+      "goal": "Пожарьте котлету на гриле.",
+      "completeWhen": [
+        {
+          "type": "resourceAtLeast",
+          "resource": "patty",
+          "amount": 1
+        }
+      ],
+      "onComplete": [
+        {
+          "type": "startQuest",
+          "quest": "tut_slice"
+        }
+      ]
+    },
+    {
+      "id": "tut_slice",
+      "title": "Обучение",
+      "goal": "Нарежьте помидор на разделочной доске.",
+      "completeWhen": [
+        {
+          "type": "resourceAtLeast",
+          "resource": "tomato_slices",
+          "amount": 1
+        }
+      ],
+      "onComplete": [
+        {
+          "type": "startQuest",
+          "quest": "tut_open"
+        }
+      ]
+    },
+    {
+      "id": "tut_open",
+      "title": "Обучение",
+      "goal": "Откройте фургон для покупателей.",
+      "completeWhen": [
+        {
+          "type": "phase",
+          "phase": "day"
+        }
+      ],
+      "onComplete": [
+        {
+          "type": "startQuest",
+          "quest": "tut_order"
+        }
+      ]
+    },
+    {
+      "id": "tut_order",
+      "title": "Обучение",
+      "goal": "Примите заказ у покупателя у окна.",
+      "completeWhen": [
+        {
+          "type": "flag",
+          "flag": "order_taken",
+          "value": true
+        }
+      ],
+      "onComplete": [
+        {
+          "type": "startQuest",
+          "quest": "tut_assemble"
+        }
+      ]
+    },
+    {
+      "id": "tut_assemble",
+      "title": "Обучение",
+      "goal": "Соберите бургер: булочка, котлета, помидор.",
+      "completeWhen": [
+        {
+          "type": "resourceAtLeast",
+          "resource": "burger",
+          "amount": 1
+        }
+      ],
+      "onComplete": [
+        {
+          "type": "startQuest",
+          "quest": "tut_serve"
+        }
+      ]
+    },
+    {
+      "id": "tut_serve",
+      "title": "Обучение",
+      "goal": "Отдайте бургер покупателю.",
+      "completeWhen": [
+        {
+          "type": "flag",
+          "flag": "order_served",
+          "value": true
+        }
+      ],
+      "onComplete": [
+        {
+          "type": "startQuest",
+          "quest": "tut_pay"
+        }
+      ]
+    },
+    {
+      "id": "tut_pay",
+      "title": "Обучение",
+      "goal": "Получите оплату.",
+      "completeWhen": [
+        {
+          "type": "flag",
+          "flag": "payment_taken",
+          "value": true
+        }
+      ],
+      "onComplete": [
+        {
+          "type": "startQuest",
+          "quest": "tut_close"
+        }
+      ]
+    },
+    {
+      "id": "tut_close",
+      "title": "Обучение",
+      "goal": "Обслужите всех покупателей и закройте фургон.",
+      "completeWhen": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "onComplete": []
+    },
+    {
+      "id": "find_supplier",
+      "title": "Найти поставщика",
+      "goal": "Пополнить запасы мяса к следующему рабочему дню.",
+      "completeWhen": [
+        {
+          "type": "resourceAtLeast",
+          "resource": "meat",
+          "amount": 1
+        }
+      ],
+      "onComplete": []
+    }
+  ],
   "achievements": [],
-  "triggers": []
+  "triggers": [
+    {
+      "id": "new_game_welcome",
+      "on": "custom",
+      "when": [
+        {
+          "type": "eventPayload",
+          "key": "name",
+          "equals": "newGame"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "boss_welcome"
+        }
+      ],
+      "once": true
+    },
+    {
+      "id": "day1_closing",
+      "on": "phaseChanged",
+      "when": [
+        {
+          "type": "eventPayload",
+          "key": "to",
+          "equals": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "boss_closing"
+        }
+      ],
+      "once": true
+    }
+  ]
 }
