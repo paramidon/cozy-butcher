@@ -1,0 +1,6 @@
+.debug-panel { font: 14px/1.4 monospace; padding: 12px; max-width: 720px; }
+.debug-panel h2 { font-size: 15px; margin: 12px 0 4px; }
+.debug-panel ul { margin: 0; padding-left: 18px; }
+.debug-panel button { margin: 2px 4px 2px 0; }
+.debug-panel .debug-error { color: #b00020; }
+.debug-panel .debug-notice { background: #fff3cd; padding: 4px 8px; }
