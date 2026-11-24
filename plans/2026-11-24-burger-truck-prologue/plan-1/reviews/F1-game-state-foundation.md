@@ -2,6 +2,7 @@
 
 - Branch: `feat/burger-truck-prologue-p1/F1-game-state-foundation` · worktree: `D:/Documents/cozy-butcher.worktrees/burger-truck-prologue-p1-F1`
 - 👀 review since 2026-11-24 16:32
+- Merged 2026-11-24 16:33 into `integration/burger-truck-prologue` `b718629`, auto-approved
 
 ## Essence
 

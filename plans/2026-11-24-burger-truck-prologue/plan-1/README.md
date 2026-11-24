@@ -10,7 +10,7 @@ A feature reaches the main branch only as a whole, when all its tasks are ✅ or
 
 | ID | Slug | Title | P | Tasks (wave) | Done when | Status | Waiting for | Branch | Merged |
 |---|---|---|---|---|---|---|---|---|---|
-| F1 | `game-state-foundation` | Reusable game state, content config and save recovery | P8 | A, B, C (1), D, E, F, G, H (2) | `npm run typecheck`, `npm test` (acceptance tests 1–9 of the solution, incl. `tests/integration/prologue-save.test.ts`) and `npm run build` green | 👀 review | review | `feat/burger-truck-prologue-p1/F1-game-state-foundation` | |
+| F1 | `game-state-foundation` | Reusable game state, content config and save recovery | P8 | A, B, C (1), D, E, F, G, H (2) | `npm run typecheck`, `npm test` (acceptance tests 1–9 of the solution, incl. `tests/integration/prologue-save.test.ts`) and `npm run build` green | ✅ merged | | `feat/burger-truck-prologue-p1/F1-game-state-foundation` | b718629 |
 
 Merged: short hash of the merge commit into the main branch.
 
