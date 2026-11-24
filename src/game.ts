@@ -25,13 +25,15 @@ export function createGame(content: Content, storage: SaveStorage): Game {
   const world = new World(content, state ?? createInitialState(content));
   // Autosave after every commit, never in between.
   world.onCommit((s) => saveGame(storage, s));
+  // A new game announces itself so content can start the welcome.
+  if (state === null) world.transact([{ type: 'emit', name: 'newGame' }]);
   const game: Game = {
     world,
     storage,
     notice,
     reset() {
       storage.remove(SAVE_KEY);
-      world.commit(createInitialState(content), []);
+      world.commit(createInitialState(content), [{ type: 'custom', payload: { name: 'newGame' } }]);
     },
   };
   return game;
