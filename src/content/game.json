@@ -46,6 +46,33 @@
           "type": "questStatus",
           "quest": "tut_slice",
           "status": "completed"
+        },
+        {
+          "type": "entityState",
+          "entity": "grinder",
+          "state": "idle"
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "dayAtLeast",
+                "day": 2
+              }
+            },
+            {
+              "type": "resourceAtLeast",
+              "resource": "patty",
+              "amount": 1
+            },
+            {
+              "type": "resourceAtLeast",
+              "resource": "burger",
+              "amount": 1
+            }
+          ]
         }
       ],
       "onEnter": []
@@ -56,19 +83,68 @@
       "next": "evening",
       "advanceWhen": [
         {
-          "type": "entityState",
-          "entity": "customer_1",
-          "state": "paid"
+          "type": "any",
+          "conditions": [
+            {
+              "type": "dayAtLeast",
+              "day": 2
+            },
+            {
+              "type": "entityState",
+              "entity": "customer_1",
+              "state": "paid"
+            }
+          ]
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "dayAtLeast",
+              "day": 2
+            },
+            {
+              "type": "entityState",
+              "entity": "customer_2",
+              "state": "paid"
+            }
+          ]
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "dayAtLeast",
+              "day": 2
+            },
+            {
+              "type": "entityState",
+              "entity": "customer_3",
+              "state": "paid"
+            }
+          ]
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "dayAtLeast",
+                "day": 2
+              }
+            },
+            {
+              "type": "settingAtLeast",
+              "key": "revenue",
+              "minimumKey": "salesTarget"
+            }
+          ]
         },
         {
           "type": "entityState",
-          "entity": "customer_2",
-          "state": "paid"
-        },
-        {
-          "type": "entityState",
-          "entity": "customer_3",
-          "state": "paid"
+          "entity": "grinder",
+          "state": "idle"
         }
       ],
       "onEnter": []
@@ -82,9 +158,20 @@
           "type": "questStatus",
           "quest": "find_supplier",
           "status": "completed"
+        },
+        {
+          "type": "resourceAtLeast",
+          "resource": "meat",
+          "amount": 3
         }
       ],
-      "onEnter": []
+      "onEnter": [
+        {
+          "type": "writeOff",
+          "resource": "burger",
+          "countKey": "writeOffs"
+        }
+      ]
     },
     {
       "id": "night",
@@ -97,7 +184,10 @@
   "dayStartPhase": "morning",
   "startMoney": 0,
   "settings": {
-    "salesTarget": 10
+    "salesTarget": 10,
+    "revenue": 0,
+    "sold": 0,
+    "writeOffs": 0
   },
   "strings": {
     "cancel": "Отмена",
@@ -109,7 +199,8 @@
     "dialogue.end": "Закончить",
     "hint.tooFar": "Подойдите ближе",
     "hud.day": "День",
-    "hud.objectives": "Задания"
+    "hud.objectives": "Задания",
+    "sunrise.subtitle": "Another beautiful day!"
   },
   "actions": [
     {
@@ -137,6 +228,19 @@
           "type": "resourceAtLeast",
           "resource": "meat",
           "amount": 1
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "phase",
+              "phase": "day"
+            },
+            {
+              "type": "phase",
+              "phase": "morning"
+            }
+          ]
         }
       ],
       "effects": [
@@ -160,6 +264,24 @@
           "type": "resourceAtLeast",
           "resource": "mince",
           "amount": 1
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "phase",
+              "phase": "day"
+            },
+            {
+              "type": "phase",
+              "phase": "morning"
+            }
+          ]
+        },
+        {
+          "type": "entityState",
+          "entity": "grinder",
+          "state": "idle"
         }
       ],
       "effects": [
@@ -183,6 +305,19 @@
           "type": "resourceAtLeast",
           "resource": "tomato",
           "amount": 1
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "phase",
+              "phase": "day"
+            },
+            {
+              "type": "phase",
+              "phase": "morning"
+            }
+          ]
         }
       ],
       "effects": [
@@ -216,6 +351,19 @@
           "type": "resourceAtLeast",
           "resource": "tomato_slices",
           "amount": 1
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "phase",
+              "phase": "day"
+            },
+            {
+              "type": "phase",
+              "phase": "morning"
+            }
+          ]
         }
       ],
       "effects": [
@@ -319,6 +467,16 @@
           "type": "notify",
           "kind": "success",
           "text": "+5 ₽. Спасибо, приходите ещё!"
+        },
+        {
+          "type": "incrementSetting",
+          "key": "revenue",
+          "amount": 5
+        },
+        {
+          "type": "incrementSetting",
+          "key": "sold",
+          "amount": 1
         }
       ]
     },
@@ -330,6 +488,426 @@
         {
           "type": "startDialogue",
           "dialogue": "boss_chat"
+        }
+      ]
+    },
+    {
+      "id": "remove_button",
+      "label": "Убрать пуговицу",
+      "requires": [],
+      "effects": [
+        {
+          "type": "setEntityState",
+          "entity": "$target",
+          "state": "idle"
+        },
+        {
+          "type": "notify",
+          "kind": "success",
+          "text": "Контроль качества пройден!"
+        }
+      ]
+    },
+    {
+      "id": "attack",
+      "label": "Атаковать",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "setEntityState",
+          "entity": "$target",
+          "state": "down"
+        },
+        {
+          "type": "notify",
+          "kind": "info",
+          "text": "Над головой закружились звёздочки."
+        }
+      ]
+    },
+    {
+      "id": "inspect",
+      "label": "Осмотреть",
+      "requires": [],
+      "effects": [
+        {
+          "type": "notify",
+          "kind": "info",
+          "text": "Крепко спит и видит звёздочки."
+        }
+      ]
+    },
+    {
+      "id": "loot",
+      "label": "Забрать игровые ценности",
+      "requires": [],
+      "effects": [
+        {
+          "type": "addMoney",
+          "amount": 3
+        },
+        {
+          "type": "setEntityState",
+          "entity": "$target",
+          "state": "looted"
+        },
+        {
+          "type": "notify",
+          "kind": "info",
+          "text": "В кармане 3 ₽ и скидочный купон."
+        }
+      ]
+    },
+    {
+      "id": "carry",
+      "label": "Перенести в фургон",
+      "requires": [],
+      "effects": [
+        {
+          "type": "setEntityState",
+          "entity": "$target",
+          "state": "cargo"
+        },
+        {
+          "type": "setEntityLocation",
+          "entity": "$target",
+          "location": "truck"
+        }
+      ]
+    },
+    {
+      "id": "process",
+      "label": "Включить оборудование",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "setEntityState",
+          "entity": "$target",
+          "state": "processed"
+        },
+        {
+          "type": "setEntityLocation",
+          "entity": "$target",
+          "location": "offstage"
+        },
+        {
+          "type": "addResource",
+          "resource": "meat",
+          "amount": 5
+        },
+        {
+          "type": "notify",
+          "kind": "resource",
+          "text": "Запасы пополнены · +5 порций мяса"
+        }
+      ]
+    },
+    {
+      "id": "talk_granny",
+      "label": "Поговорить",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "talk_granny"
+        }
+      ]
+    },
+    {
+      "id": "ask_granny",
+      "label": "Спросить, где достать мясо",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "ask_granny"
+        }
+      ]
+    },
+    {
+      "id": "talk_jogger",
+      "label": "Поговорить",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "talk_jogger"
+        }
+      ]
+    },
+    {
+      "id": "ask_jogger",
+      "label": "Спросить, где достать мясо",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "ask_jogger"
+        }
+      ]
+    },
+    {
+      "id": "talk_passerby",
+      "label": "Поговорить",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "talk_passerby"
+        }
+      ]
+    },
+    {
+      "id": "ask_passerby",
+      "label": "Спросить, где достать мясо",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "ask_passerby"
+        }
+      ]
+    },
+    {
+      "id": "talk_student",
+      "label": "Поговорить",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "talk_student"
+        }
+      ]
+    },
+    {
+      "id": "ask_student",
+      "label": "Спросить, где достать мясо",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "ask_student"
+        }
+      ]
+    },
+    {
+      "id": "talk_clerk",
+      "label": "Поговорить",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "talk_clerk"
+        }
+      ]
+    },
+    {
+      "id": "ask_clerk",
+      "label": "Спросить, где достать мясо",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        }
+      ],
+      "effects": [
+        {
+          "type": "startDialogue",
+          "dialogue": "ask_clerk"
+        }
+      ]
+    },
+    {
+      "id": "take_extra",
+      "label": "Принять талон · двойной помидор",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "day"
+        }
+      ],
+      "effects": [
+        {
+          "type": "setEntityState",
+          "entity": "$target",
+          "state": "ordered_extra"
+        }
+      ]
+    },
+    {
+      "id": "serve_extra",
+      "label": "Отдать бургер с добавкой",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "day"
+        },
+        {
+          "type": "resourceAtLeast",
+          "resource": "burger",
+          "amount": 1
+        },
+        {
+          "type": "resourceAtLeast",
+          "resource": "tomato_slices",
+          "amount": 1
+        }
+      ],
+      "effects": [
+        {
+          "type": "addResource",
+          "resource": "burger",
+          "amount": -1
+        },
+        {
+          "type": "addResource",
+          "resource": "tomato_slices",
+          "amount": -1
+        },
+        {
+          "type": "setEntityState",
+          "entity": "$target",
+          "state": "served_extra"
+        }
+      ]
+    },
+    {
+      "id": "pay_extra",
+      "label": "Получить 7 ₽",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "day"
+        }
+      ],
+      "effects": [
+        {
+          "type": "addMoney",
+          "amount": 7
+        },
+        {
+          "type": "incrementSetting",
+          "key": "revenue",
+          "amount": 7
+        },
+        {
+          "type": "incrementSetting",
+          "key": "sold",
+          "amount": 1
+        },
+        {
+          "type": "setEntityState",
+          "entity": "$target",
+          "state": "paid"
+        },
+        {
+          "type": "setEntityLocation",
+          "entity": "$target",
+          "location": "offstage"
+        },
+        {
+          "type": "notify",
+          "kind": "success",
+          "text": "+7 ₽. Очень вкусно!"
+        }
+      ]
+    },
+    {
+      "id": "receive_delivery",
+      "label": "Принять поставку · 4 ₽",
+      "requires": [
+        {
+          "type": "phase",
+          "phase": "evening"
+        },
+        {
+          "type": "dayAtLeast",
+          "day": 2
+        },
+        {
+          "type": "flag",
+          "flag": "delivery_received",
+          "value": false
+        },
+        {
+          "type": "moneyAtLeast",
+          "amount": 4
+        }
+      ],
+      "effects": [
+        {
+          "type": "addMoney",
+          "amount": -4
+        },
+        {
+          "type": "addResource",
+          "resource": "meat",
+          "amount": 5
+        },
+        {
+          "type": "setFlag",
+          "flag": "delivery_received",
+          "value": true
+        },
+        {
+          "type": "notify",
+          "kind": "resource",
+          "text": "Поставка принята · 5 порций"
         }
       ]
     }
@@ -345,6 +923,12 @@
           "actions": [
             "check_stock"
           ]
+        },
+        "delivery": {
+          "actions": [
+            "check_stock",
+            "receive_delivery"
+          ]
         }
       }
     },
@@ -357,6 +941,11 @@
         "idle": {
           "actions": [
             "grind_meat"
+          ]
+        },
+        "inspection": {
+          "actions": [
+            "remove_button"
           ]
         }
       }
@@ -436,6 +1025,219 @@
         },
         "paid": {
           "actions": []
+        },
+        "ticket_extra": {
+          "actions": [
+            "take_extra"
+          ]
+        },
+        "ordered_extra": {
+          "actions": [
+            "serve_extra"
+          ]
+        },
+        "served_extra": {
+          "actions": [
+            "pay_extra"
+          ]
+        }
+      }
+    },
+    {
+      "id": "granny",
+      "name": "Бабушка с сумкой",
+      "kind": "npc",
+      "initialState": "alive",
+      "states": {
+        "alive": {
+          "actions": [
+            "talk_granny",
+            "ask_granny",
+            "attack"
+          ]
+        },
+        "down": {
+          "actions": [
+            "inspect",
+            "loot",
+            "carry"
+          ]
+        },
+        "looted": {
+          "actions": [
+            "inspect",
+            "carry"
+          ]
+        },
+        "cargo": {
+          "actions": [
+            "process"
+          ]
+        },
+        "processed": {
+          "actions": []
+        }
+      }
+    },
+    {
+      "id": "jogger",
+      "name": "Бегунья",
+      "kind": "npc",
+      "initialState": "alive",
+      "states": {
+        "alive": {
+          "actions": [
+            "talk_jogger",
+            "ask_jogger",
+            "attack"
+          ]
+        },
+        "down": {
+          "actions": [
+            "inspect",
+            "loot",
+            "carry"
+          ]
+        },
+        "looted": {
+          "actions": [
+            "inspect",
+            "carry"
+          ]
+        },
+        "cargo": {
+          "actions": [
+            "process"
+          ]
+        },
+        "processed": {
+          "actions": []
+        },
+        "ticket_extra": {
+          "actions": [
+            "take_extra"
+          ]
+        },
+        "ordered_extra": {
+          "actions": [
+            "serve_extra"
+          ]
+        },
+        "served_extra": {
+          "actions": [
+            "pay_extra"
+          ]
+        },
+        "paid": {
+          "actions": []
+        }
+      }
+    },
+    {
+      "id": "passerby",
+      "name": "Прохожий",
+      "kind": "npc",
+      "initialState": "alive",
+      "states": {
+        "alive": {
+          "actions": [
+            "talk_passerby",
+            "ask_passerby",
+            "attack"
+          ]
+        },
+        "down": {
+          "actions": [
+            "inspect",
+            "loot",
+            "carry"
+          ]
+        },
+        "looted": {
+          "actions": [
+            "inspect",
+            "carry"
+          ]
+        },
+        "cargo": {
+          "actions": [
+            "process"
+          ]
+        },
+        "processed": {
+          "actions": []
+        }
+      }
+    },
+    {
+      "id": "student",
+      "name": "Студент",
+      "kind": "npc",
+      "initialState": "alive",
+      "states": {
+        "alive": {
+          "actions": [
+            "talk_student",
+            "ask_student",
+            "attack"
+          ]
+        },
+        "down": {
+          "actions": [
+            "inspect",
+            "loot",
+            "carry"
+          ]
+        },
+        "looted": {
+          "actions": [
+            "inspect",
+            "carry"
+          ]
+        },
+        "cargo": {
+          "actions": [
+            "process"
+          ]
+        },
+        "processed": {
+          "actions": []
+        }
+      }
+    },
+    {
+      "id": "clerk",
+      "name": "Офисный работник",
+      "kind": "npc",
+      "initialState": "alive",
+      "states": {
+        "alive": {
+          "actions": [
+            "talk_clerk",
+            "ask_clerk",
+            "attack"
+          ]
+        },
+        "down": {
+          "actions": [
+            "inspect",
+            "loot",
+            "carry"
+          ]
+        },
+        "looted": {
+          "actions": [
+            "inspect",
+            "carry"
+          ]
+        },
+        "cargo": {
+          "actions": [
+            "process"
+          ]
+        },
+        "processed": {
+          "actions": []
         }
       }
     }
@@ -485,6 +1287,31 @@
       "id": "customer_3",
       "def": "customer",
       "location": "counter"
+    },
+    {
+      "id": "granny",
+      "def": "granny",
+      "location": "street"
+    },
+    {
+      "id": "jogger",
+      "def": "jogger",
+      "location": "street"
+    },
+    {
+      "id": "passerby",
+      "def": "passerby",
+      "location": "street"
+    },
+    {
+      "id": "student",
+      "def": "student",
+      "location": "street"
+    },
+    {
+      "id": "clerk",
+      "def": "clerk",
+      "location": "street"
     }
   ],
   "dialogues": [
@@ -564,6 +1391,145 @@
           "text": "Новое задание: Найти поставщика"
         }
       ]
+    },
+    {
+      "id": "talk_granny",
+      "lines": [
+        {
+          "speaker": "Бабушка с сумкой",
+          "text": "От лавочки до клумбы и обратно. Моя любимая прогулка."
+        }
+      ],
+      "once": false,
+      "onEnd": []
+    },
+    {
+      "id": "ask_granny",
+      "lines": [
+        {
+          "speaker": "Бабушка с сумкой",
+          "text": "Мясная лавка уже закрылась."
+        }
+      ],
+      "once": false,
+      "onEnd": []
+    },
+    {
+      "id": "talk_jogger",
+      "lines": [
+        {
+          "speaker": "Бегунья",
+          "text": "Ещё два круга по району — и домой!"
+        }
+      ],
+      "once": false,
+      "onEnd": []
+    },
+    {
+      "id": "ask_jogger",
+      "lines": [
+        {
+          "speaker": "Бегунья",
+          "text": "Это ваш фургончик? Завтра обязательно зайду!"
+        }
+      ],
+      "once": false,
+      "onEnd": [
+        {
+          "type": "setFlag",
+          "flag": "jogger_promised",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "talk_passerby",
+      "lines": [
+        {
+          "speaker": "Прохожий",
+          "text": "Здесь самый красивый свет перед закатом."
+        }
+      ],
+      "once": false,
+      "onEnd": []
+    },
+    {
+      "id": "ask_passerby",
+      "lines": [
+        {
+          "speaker": "Прохожий",
+          "text": "Попробуйте в супермаркете."
+        }
+      ],
+      "once": false,
+      "onEnd": []
+    },
+    {
+      "id": "talk_student",
+      "lines": [
+        {
+          "speaker": "Студент",
+          "text": "Сегодня последняя пара закончилась пораньше."
+        }
+      ],
+      "once": false,
+      "onEnd": []
+    },
+    {
+      "id": "ask_student",
+      "lines": [
+        {
+          "speaker": "Студент",
+          "text": "Извините, я вегетарианец."
+        }
+      ],
+      "once": false,
+      "onEnd": []
+    },
+    {
+      "id": "talk_clerk",
+      "lines": [
+        {
+          "speaker": "Офисный работник",
+          "text": "Люблю пройтись после работы."
+        }
+      ],
+      "once": false,
+      "onEnd": []
+    },
+    {
+      "id": "ask_clerk",
+      "lines": [
+        {
+          "speaker": "Офисный работник",
+          "text": "А у вас разве нет поставщика?"
+        }
+      ],
+      "once": false,
+      "onEnd": []
+    },
+    {
+      "id": "sunrise",
+      "once": true,
+      "lines": [
+        {
+          "speaker": "DAY 2",
+          "text": "Business as Usual"
+        },
+        {
+          "speaker": "Начальник",
+          "text": "О, холодильник снова полный! Я знал, что могу на тебя положиться."
+        },
+        {
+          "speaker": "Начальник",
+          "text": "Я всегда говорил, что нужно больше взаимодействовать с местным населением."
+        },
+        {
+          "speaker": "Начальник",
+          "text": "Кстати, сегодня повышаем план продаж на 20%."
+        }
+      ],
+      "onEnd": []
     }
   ],
   "quests": [
@@ -751,10 +1717,31 @@
           "amount": 1
         }
       ],
-      "onComplete": []
+      "onComplete": [
+        {
+          "type": "unlockAchievement",
+          "achievement": "entrepreneurial_spirit"
+        },
+        {
+          "type": "notify",
+          "kind": "quest",
+          "text": "Новый источник ресурсов открыт. Задание «Найти поставщика» выполнено!"
+        },
+        {
+          "type": "notify",
+          "kind": "achievement",
+          "text": "Entrepreneurial Spirit · Проявите инициативу"
+        }
+      ]
     }
   ],
-  "achievements": [],
+  "achievements": [
+    {
+      "id": "entrepreneurial_spirit",
+      "title": "Entrepreneurial Spirit",
+      "description": "Проявите инициативу"
+    }
+  ],
   "triggers": [
     {
       "id": "new_game_welcome",
@@ -791,6 +1778,315 @@
         }
       ],
       "once": true
+    },
+    {
+      "id": "button_in_grinder",
+      "on": "actionPerformed",
+      "when": [
+        {
+          "type": "eventPayload",
+          "key": "action",
+          "equals": "grind_meat"
+        },
+        {
+          "type": "dayAtLeast",
+          "day": 2
+        }
+      ],
+      "effects": [
+        {
+          "type": "setEntityState",
+          "entity": "grinder",
+          "state": "inspection"
+        },
+        {
+          "type": "notify",
+          "kind": "info",
+          "text": "Дзынь! В сите мясорубки застряла пуговица."
+        }
+      ],
+      "once": true
+    },
+    {
+      "id": "open_new_shift",
+      "on": "dayStarted",
+      "when": [],
+      "effects": [
+        {
+          "type": "setSetting",
+          "key": "revenue",
+          "value": 0
+        },
+        {
+          "type": "setSetting",
+          "key": "sold",
+          "value": 0
+        },
+        {
+          "type": "setSetting",
+          "key": "writeOffs",
+          "value": 0
+        },
+        {
+          "type": "addResource",
+          "resource": "bun",
+          "amount": 3
+        },
+        {
+          "type": "addResource",
+          "resource": "tomato",
+          "amount": 3
+        },
+        {
+          "type": "setEntityLocation",
+          "entity": "boss",
+          "location": "truck"
+        },
+        {
+          "type": "setFlag",
+          "flag": "delivery_received",
+          "value": false
+        },
+        {
+          "type": "setEntityState",
+          "entity": "customer_1",
+          "state": "waiting"
+        },
+        {
+          "type": "setEntityLocation",
+          "entity": "customer_1",
+          "location": "counter"
+        },
+        {
+          "type": "setEntityState",
+          "entity": "customer_2",
+          "state": "ticket_extra"
+        },
+        {
+          "type": "setEntityLocation",
+          "entity": "customer_2",
+          "location": "counter"
+        },
+        {
+          "type": "setEntityState",
+          "entity": "customer_3",
+          "state": "ticket_extra"
+        },
+        {
+          "type": "setEntityLocation",
+          "entity": "customer_3",
+          "location": "counter"
+        }
+      ],
+      "once": false
+    },
+    {
+      "id": "day_two_sunrise",
+      "on": "dayStarted",
+      "when": [
+        {
+          "type": "eventPayload",
+          "key": "day",
+          "equals": 2
+        }
+      ],
+      "effects": [
+        {
+          "type": "multiplySetting",
+          "key": "salesTarget",
+          "factor": 1.2
+        },
+        {
+          "type": "startDialogue",
+          "dialogue": "sunrise"
+        }
+      ],
+      "once": true
+    },
+    {
+      "id": "runner_at_counter",
+      "on": "phaseChanged",
+      "when": [
+        {
+          "type": "eventPayload",
+          "key": "to",
+          "equals": "day"
+        },
+        {
+          "type": "dayAtLeast",
+          "day": 2
+        },
+        {
+          "type": "entityState",
+          "entity": "jogger",
+          "state": "alive"
+        }
+      ],
+      "effects": [
+        {
+          "type": "setEntityLocation",
+          "entity": "customer_3",
+          "location": "offstage"
+        },
+        {
+          "type": "setEntityState",
+          "entity": "jogger",
+          "state": "ticket_extra"
+        },
+        {
+          "type": "setEntityLocation",
+          "entity": "jogger",
+          "location": "runner_window"
+        }
+      ],
+      "once": false
+    },
+    {
+      "id": "runner_back_to_park",
+      "on": "phaseChanged",
+      "when": [
+        {
+          "type": "eventPayload",
+          "key": "to",
+          "equals": "evening"
+        },
+        {
+          "type": "dayAtLeast",
+          "day": 2
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "entityState",
+              "entity": "jogger",
+              "state": "ticket_extra"
+            },
+            {
+              "type": "entityState",
+              "entity": "jogger",
+              "state": "ordered_extra"
+            },
+            {
+              "type": "entityState",
+              "entity": "jogger",
+              "state": "served_extra"
+            },
+            {
+              "type": "entityState",
+              "entity": "jogger",
+              "state": "paid"
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "type": "setEntityState",
+          "entity": "jogger",
+          "state": "alive"
+        },
+        {
+          "type": "setEntityLocation",
+          "entity": "jogger",
+          "location": "street"
+        }
+      ],
+      "once": false
+    },
+    {
+      "id": "delivery_available",
+      "on": "phaseChanged",
+      "when": [
+        {
+          "type": "eventPayload",
+          "key": "to",
+          "equals": "evening"
+        },
+        {
+          "type": "dayAtLeast",
+          "day": 2
+        }
+      ],
+      "effects": [
+        {
+          "type": "setEntityState",
+          "entity": "fridge",
+          "state": "delivery"
+        }
+      ],
+      "once": false
+    },
+    {
+      "id": "delivery_closed",
+      "on": "dayStarted",
+      "when": [],
+      "effects": [
+        {
+          "type": "setEntityState",
+          "entity": "fridge",
+          "state": "idle"
+        }
+      ],
+      "once": false
+    },
+    {
+      "id": "runner_keeps_promise",
+      "on": "phaseChanged",
+      "when": [
+        {
+          "type": "eventPayload",
+          "key": "to",
+          "equals": "day"
+        },
+        {
+          "type": "entityState",
+          "entity": "jogger",
+          "state": "ticket_extra"
+        },
+        {
+          "type": "flag",
+          "flag": "jogger_promised",
+          "value": true
+        }
+      ],
+      "effects": [
+        {
+          "type": "notify",
+          "kind": "info",
+          "text": "Бегунья у окна: «Как и обещала! Мне с двойным помидором»."
+        }
+      ],
+      "once": false
+    },
+    {
+      "id": "runner_orders",
+      "on": "phaseChanged",
+      "when": [
+        {
+          "type": "eventPayload",
+          "key": "to",
+          "equals": "day"
+        },
+        {
+          "type": "entityState",
+          "entity": "jogger",
+          "state": "ticket_extra"
+        },
+        {
+          "type": "flag",
+          "flag": "jogger_promised",
+          "value": false
+        }
+      ],
+      "effects": [
+        {
+          "type": "notify",
+          "kind": "info",
+          "text": "Бегунья у окна: «После пробежки всегда хочется есть. Мне с двойным помидором!»"
+        }
+      ],
+      "once": false
     }
   ]
 }

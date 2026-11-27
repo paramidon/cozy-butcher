@@ -1,8 +1,9 @@
 # Cozy Butcher
 
 Cozy Butcher is a single-player browser game written in TypeScript (strict) with Vite and Vitest, without a game
-engine. This repository currently holds the game-state foundation: a headless core, the generic game systems,
-autosave with save recovery, and a developer debug panel that lets you drive the game by hand.
+engine. Open the truck, serve the first three guests and explore the square after closing. Progress saves locally.
+Walk with WASD or the arrow keys. Press E or click a nearby character or station. At the grinder, drag the
+handle through one turn or press the right arrow four times. Escape cancels the interaction.
 
 ## Commands
 
@@ -16,7 +17,7 @@ autosave with save recovery, and a developer debug panel that lets you drive the
 - `src/core` - types, event bus, content validation, rules (conditions and effects), the world commit pipeline, saves.
 - `src/systems` - generic systems built on the world: interactions, dialogue, progress, phases.
 - `src/content` - game content as JSON (`game.json`).
-- `src/ui` - the developer debug panel (not player UI).
+- `src/ui` - the playable scene, stations, register, dialogue and optional debug panel.
 - `src/game.ts`, `src/main.ts` - game assembly (autosave, reset) and the browser entry point.
 - `tests` - unit tests, fixtures and the save/restore integration test.
 

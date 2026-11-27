@@ -136,6 +136,11 @@ function condition(refs: Refs, raw: unknown, path: string, allowEvent: boolean):
   const type = str(c.type, `${path}.type`);
   const p = (k: string): string => `${path}.${k}`;
   switch (type) {
+    case 'any':
+      return { type, conditions: conditions(refs, c.conditions, p('conditions'), allowEvent) };
+    case 'settingAtLeast':
+      return { type, key: ref(refs.settings, c.key, p('key'), 'setting'),
+        minimumKey: ref(refs.settings, c.minimumKey, p('minimumKey'), 'setting') };
     case 'resourceAtLeast':
       return {
         type,
@@ -182,6 +187,11 @@ function effect(refs: Refs, raw: unknown, path: string): Effect {
   const type = str(e.type, `${path}.type`);
   const p = (k: string): string => `${path}.${k}`;
   switch (type) {
+    case 'incrementSetting':
+      return { type, key: ref(refs.settings, e.key, p('key'), 'setting'), amount: int(e.amount, p('amount')) };
+    case 'writeOff':
+      return { type, resource: ref(refs.resources, e.resource, p('resource'), 'resource'),
+        countKey: ref(refs.settings, e.countKey, p('countKey'), 'setting') };
     case 'addResource':
       return {
         type,

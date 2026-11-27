@@ -129,6 +129,15 @@ export function deserializeState(json: string, content: Content): GameState {
   }
 
   const quests = { ...base.quests };
+  // First-shift saves predate the till counters. Paid guests are the durable receipts.
+  if (day === 1 && 'revenue' in base.settings && !('revenue' in obj(s.settings, 'state.settings'))) {
+    const sold = Object.values(entities).filter((e) => e.def === 'customer' && e.state === 'paid').length;
+    const payment = content.actions.find((a) => a.id === 'take_payment')?.effects.find((e) => e.type === 'addMoney');
+    if (payment?.type === 'addMoney') {
+      settings.revenue = sold * payment.amount;
+      settings.sold = sold;
+    }
+  }
   for (const [k, v] of Object.entries(obj(s.quests, 'state.quests'))) {
     if (!(k in base.quests)) fail(`state.quests.${k}`, 'unknown quest');
     if (v !== 'inactive' && v !== 'active' && v !== 'completed') fail(`state.quests.${k}`, 'invalid status');

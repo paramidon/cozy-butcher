@@ -256,3 +256,40 @@ body {
 .toast-resource {
   border-left-color: var(--truck);
 }
+
+.area-bench { background: #dcc29e; }
+.area-flowers { background: #f3d9bd; }
+.quota, .receipt, .tickets { margin: 8px 0 14px; }
+.receipt, .ticket {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  background: #fff6d9;
+  border: 0;
+  border-bottom: 2px dashed #b79664;
+  color: var(--ink);
+  text-align: left;
+  font: 14px/1.5 'Courier New', monospace;
+}
+.receipt strong, .ticket strong, .ticket small { display: block; }
+.ticket { width: 100%; margin-bottom: 4px; cursor: pointer; }
+.menu:has(.crank) { width: 245px; padding: 16px; }
+.menu p { margin: 0 0 12px; }
+.menu .crank {
+  position: relative; width: 124px; height: 124px; padding: 0; margin: 0 auto 10px;
+  touch-action: none; cursor: grab; border: 8px solid #d5b789; border-radius: 50%;
+  background: radial-gradient(circle, #765440 0 9%, #ffe5b7 10% 64%, #efca98 65%);
+}
+.crank-arm {
+  position: absolute; top: calc(50% - 4px); left: 50%; width: 43%; height: 8px;
+  background: #765440; border-radius: 5px; transform-origin: 0 50%; pointer-events: none;
+}
+.crank-arm::after {
+  content: ''; position: absolute; right: -4px; top: -6px; width: 20px; height: 20px;
+  border-radius: 50%; background: #ba5369;
+}
+.menu progress { width: 100%; accent-color: #779f66; }
+.dialogue.sunrise {
+  bottom: 28%; padding: 36px; text-align: center;
+  background: radial-gradient(ellipse at bottom, #fff4a1 8%, #ffdfa8 40%, #ffe9d8 68%, #d9edf2);
+}
+.sunrise .dialogue-text { font: italic 32px Georgia, serif; }

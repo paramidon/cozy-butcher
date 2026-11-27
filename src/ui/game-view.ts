@@ -5,8 +5,9 @@ import { getActions, performAction } from '../systems/interactions';
 import { advancePhase } from '../systems/phases';
 import { renderDialogue } from './dialogue-box';
 import { renderHud } from './hud';
-import { inReach, movePlayer, nearestInReach, visibleEntities } from './scene-model';
-import type { Point, SceneLayout } from './scene-model';
+import { buttonChime, showCrank } from './grinder';
+import { inReach, movePlayer, nearestInReach, visibleEntities, walkPosition } from './scene-model';
+import type { Point, SceneEntity, SceneLayout } from './scene-model';
 import { Toasts } from './toasts';
 
 export interface GameView {
@@ -69,6 +70,10 @@ export function mountGameView(root: HTMLElement, game: Game, layout: SceneLayout
   const held = { up: false, down: false, left: false, right: false };
   let frame: number | null = null;
   let last: number | null = null;
+  let walkTime = 0;
+  let drawn: SceneEntity[] = [];
+  const walking = new Map<SceneEntity, HTMLElement>();
+  let menuPhase = world.state.phase;
 
   const dialogueActive = (): boolean => world.state.activeDialogue !== null;
 
@@ -93,13 +98,25 @@ export function mountGameView(root: HTMLElement, game: Game, layout: SceneLayout
 
   const renderEntities = (): void => {
     entitiesLayer.replaceChildren();
-    for (const e of visibleEntities(world.state, content, layout)) {
+    walking.clear();
+    const previous = drawn;
+    drawn = visibleEntities(world.state, content, layout);
+    for (const e of drawn) {
+      const st = world.state.entities[e.id];
+      const route = layout.instances[e.id].walk;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'entity';
       btn.textContent = e.icon;
       btn.title = e.name;
+      btn.setAttribute('aria-label', e.name);
       btn.dataset.entity = e.id;
+      if (route && st.state === 'alive') {
+        e.pos = walkPosition(route, walkTime);
+        walking.set(e, btn);
+      } else if (route && (st.state === 'down' || st.state === 'looted')) {
+        e.pos = previous.find((p) => p.id === e.id)?.pos ?? e.pos;
+      }
       btn.style.left = `${e.pos.x}px`;
       btn.style.top = `${e.pos.y}px`;
       btn.addEventListener('click', () => openMenu(e.id));
@@ -109,22 +126,23 @@ export function mountGameView(root: HTMLElement, game: Game, layout: SceneLayout
 
   const render = (): void => {
     scene.className = `scene phase-${world.state.phase}`;
-    renderHud(hudRoot, world, () => attempt(() => advancePhase(world)));
+    renderHud(hudRoot, world, () => attempt(() => advancePhase(world)), openMenu);
     renderEntities();
     renderDialogue(dialogueRoot, world, () => attempt(() => advanceDialogue(world)));
     toasts.sync();
-    if (menuFor !== null && dialogueActive()) closeMenu();
+    if (menuFor !== null && (dialogueActive() || menuPhase !== world.state.phase)) closeMenu();
   };
 
   function openMenu(entityId: string): void {
     if (dialogueActive()) return;
-    const ent = visibleEntities(world.state, content, layout).find((e) => e.id === entityId);
+    const ent = drawn.find((e) => e.id === entityId);
     if (!ent) return;
     if (!inReach(pos, ent.pos, layout.reach)) {
       toasts.flash(strings['hint.tooFar'] ?? '');
       return;
     }
     menuFor = entityId;
+    menuPhase = world.state.phase;
     menu.replaceChildren();
     for (const a of getActions(world, entityId)) {
       const b = document.createElement('button');
@@ -133,6 +151,19 @@ export function mountGameView(root: HTMLElement, game: Game, layout: SceneLayout
       b.disabled = !a.enabled;
       b.dataset.action = a.id;
       b.addEventListener('click', () => {
+        if (a.id === 'grind_meat') {
+          showCrank(menu, () => {
+            closeMenu();
+            attempt(() => {
+              performAction(world, entityId, a.id);
+              if (world.state.entities[entityId].state === 'inspection') {
+                buttonChime();
+                openMenu(entityId);
+              }
+            });
+          }, closeMenu);
+          return;
+        }
         closeMenu();
         attempt(() => performAction(world, entityId, a.id));
       });
@@ -143,6 +174,12 @@ export function mountGameView(root: HTMLElement, game: Game, layout: SceneLayout
 
   const step = (dt: number): void => {
     if (dialogueActive() || menuFor !== null) return;
+    walkTime += Math.min(dt, 0.1);
+    for (const [entity, button] of walking) {
+      entity.pos = walkPosition(layout.instances[entity.id].walk!, walkTime);
+      button.style.left = `${entity.pos.x}px`;
+      button.style.top = `${entity.pos.y}px`;
+    }
     const dir = {
       x: (held.right ? 1 : 0) - (held.left ? 1 : 0),
       y: (held.down ? 1 : 0) - (held.up ? 1 : 0),
@@ -164,7 +201,8 @@ export function mountGameView(root: HTMLElement, game: Game, layout: SceneLayout
         attempt(() => advanceDialogue(world));
       }
     } else if (ev.key === 'e' || ev.key === 'E') {
-      const near = nearestInReach(pos, visibleEntities(world.state, content, layout), layout.reach);
+      if (menuFor !== null) return;
+      const near = nearestInReach(pos, drawn, layout.reach);
       if (near) openMenu(near.id);
     } else if (ev.key === 'Escape') {
       closeMenu();

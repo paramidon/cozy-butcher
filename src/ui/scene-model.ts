@@ -8,6 +8,7 @@ export interface InstanceLayout {
   x: number; y: number; icon: string;
   stateIcons?: Record<string, string>;
   visibleIn?: string[];
+  walk?: { seconds: number; points: Point[] };
 }
 export interface SceneLayout {
   size: { w: number; h: number };
@@ -119,6 +120,12 @@ export function validateLayout(raw: unknown, content: Content): SceneLayout {
       if (!Array.isArray(o.visibleIn)) fail(`${p}.visibleIn`, 'must be an array');
       layout.visibleIn = o.visibleIn.map((v: unknown, i: number) => str(v, `${p}.visibleIn.${i}`));
     }
+    if (o.walk !== undefined) {
+      const walk = obj(o.walk, p + '.walk');
+      if (!Array.isArray(walk.points) || walk.points.length < 2) fail(p + '.walk.points', 'expected a route');
+      layout.walk = { seconds: posNum(walk.seconds, p + '.walk.seconds'),
+        points: walk.points.map((v, i) => point(v, p + '.walk.points.' + i)) };
+    }
     instances[inst.id] = layout;
   }
 
@@ -130,6 +137,13 @@ export function validateLayout(raw: unknown, content: Content): SceneLayout {
 }
 
 export interface SceneEntity { id: string; name: string; icon: string; pos: Point }
+
+export function walkPosition(walk: NonNullable<InstanceLayout['walk']>, time: number): Point {
+  const t = (time % walk.seconds) * walk.points.length / walk.seconds;
+  const i = Math.floor(t);
+  const a = walk.points[i], b = walk.points[(i + 1) % walk.points.length];
+  return { x: a.x + (b.x - a.x) * (t - i), y: a.y + (b.y - a.y) * (t - i) };
+}
 
 export function visibleEntities(state: GameState, content: Content, layout: SceneLayout): SceneEntity[] {
   const names = new Map(content.entities.map((e) => [e.id, e.name]));

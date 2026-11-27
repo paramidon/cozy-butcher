@@ -65,4 +65,34 @@ describe('game view', () => {
     view!.destroy();
     expect(root.childNodes.length).toBe(0);
   });
+
+  it('cancels a partial turn and applies exactly one grind for one circular drag', () => {
+    const { game, root } = setup();
+    for (let i = 0; i < 3; i++) key('keydown', ' ');
+    key('keydown', 'ArrowUp');
+    key('keydown', 'ArrowLeft');
+    for (let i = 0; i < 6; i++) view!.step(0.1);
+    key('keyup', 'ArrowUp');
+    key('keyup', 'ArrowLeft');
+    const open = () => {
+      view!.openMenu('grinder');
+      root.querySelector<HTMLButtonElement>('[data-action="grind_meat"]')!.click();
+      return root.querySelector<HTMLButtonElement>('.crank')!;
+    };
+    const first = open();
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    key('keydown', 'Escape');
+    expect(game.world.state.inventory.meat).toBe(3);
+    const dial = open();
+    dial.setPointerCapture = () => {};
+    dial.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
+    for (let i = 0; i <= 16; i++) {
+      const angle = i * Math.PI / 8;
+      dial.dispatchEvent(new PointerEvent(i === 0 ? 'pointerdown' : 'pointermove', {
+        pointerId: 1, clientX: 50 + 44 * Math.cos(angle), clientY: 50 + 44 * Math.sin(angle),
+      }));
+    }
+    expect(game.world.state.inventory).toMatchObject({ meat: 2, mince: 1 });
+    expect(root.querySelector('.crank')).toBeNull();
+  });
 });

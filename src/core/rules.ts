@@ -14,6 +14,10 @@ function resolveTarget(entity: Id, ctx: EvalContext): Id | undefined {
 
 export function evaluateCondition(state: GameState, content: Content, c: Condition, ctx: EvalContext): boolean {
   switch (c.type) {
+    case 'any':
+      return c.conditions.some((condition) => evaluateCondition(state, content, condition, ctx));
+    case 'settingAtLeast':
+      return state.settings[c.key] >= state.settings[c.minimumKey];
     case 'resourceAtLeast':
       return (state.inventory[c.resource] ?? 0) >= c.amount;
     case 'moneyAtLeast':
@@ -67,6 +71,19 @@ export function applyEffects(state: GameState, content: Content, effects: Effect
 
   for (const fx of effects) {
     switch (fx.type) {
+      case 'incrementSetting': {
+        s.settings[fx.key] += fx.amount;
+        emit('settingChanged', { key: fx.key, value: s.settings[fx.key] });
+        break;
+      }
+      case 'writeOff': {
+        const quantity = s.inventory[fx.resource];
+        s.inventory[fx.resource] = 0;
+        s.settings[fx.countKey] = quantity;
+        emit('settingChanged', { key: fx.countKey, value: quantity });
+        if (quantity > 0) emit('resourceChanged', { resource: fx.resource, delta: -quantity, total: 0 });
+        break;
+      }
       case 'addResource': {
         const cur = s.inventory[fx.resource];
         if (cur === undefined) throw new TransactionError(`Unknown resource: ${fx.resource}`);

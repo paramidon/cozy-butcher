@@ -5,6 +5,8 @@ export function renderDialogue(root: HTMLElement, world: World, onNext: () => vo
   root.replaceChildren();
   root.classList.add('dialogue');
   const view = currentDialogue(world);
+  const sunrise = view?.id === 'sunrise' && view.line === 0;
+  root.classList.toggle('sunrise', sunrise);
   if (!view) {
     root.hidden = true;
     return;
@@ -21,5 +23,11 @@ export function renderDialogue(root: HTMLElement, world: World, onNext: () => vo
   btn.className = 'dialogue-next';
   btn.textContent = world.content.strings[view.isLast ? 'dialogue.end' : 'dialogue.next'] ?? '';
   btn.addEventListener('click', onNext);
-  root.append(speaker, text, btn);
+  root.append(speaker, text);
+  if (sunrise) {
+    const subtitle = document.createElement('p');
+    subtitle.textContent = world.content.strings['sunrise.subtitle'];
+    root.append(subtitle);
+  }
+  root.append(btn);
 }

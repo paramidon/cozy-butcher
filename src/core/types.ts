@@ -18,6 +18,8 @@ export type GameEventType = (typeof GAME_EVENT_TYPES)[number];
 export interface GameEvent { type: GameEventType; payload: Record<string, Scalar>; }
 
 export type Condition =
+  | { type: 'any'; conditions: Condition[] }
+  | { type: 'settingAtLeast'; key: Id; minimumKey: Id }
   | { type: 'resourceAtLeast'; resource: Id; amount: number }
   | { type: 'moneyAtLeast'; amount: number }
   | { type: 'flag'; flag: Id; value: boolean }
@@ -30,6 +32,8 @@ export type Condition =
   | { type: 'not'; condition: Condition };
 
 export type Effect =
+  | { type: 'incrementSetting'; key: Id; amount: number }
+  | { type: 'writeOff'; resource: Id; countKey: Id }
   | { type: 'addResource'; resource: Id; amount: number }     // amount may be negative
   | { type: 'addMoney'; amount: number }
   | { type: 'setFlag'; flag: Id; value: boolean }

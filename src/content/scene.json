@@ -6,10 +6,22 @@
   "areas": [
     { "id": "truck", "label": "Фургон", "x": 40, "y": 120, "w": 420, "h": 320 },
     { "id": "counter", "label": "Окно выдачи", "x": 460, "y": 200, "w": 120, "h": 200 },
-    { "id": "street", "label": "Улица", "x": 580, "y": 40, "w": 360, "h": 460 }
+    { "id": "street", "label": "Сквер", "x": 580, "y": 40, "w": 360, "h": 460 },
+    { "id": "bench", "label": "Скамейка", "x": 645, "y": 125, "w": 104, "h": 32 },
+    { "id": "flowers", "label": "🌷 Клумба", "x": 745, "y": 280, "w": 100, "h": 40 }
   ],
-  "drops": {},
+  "drops": { "truck": { "x": 190, "y": 260 }, "runner_window": { "x": 520, "y": 360 }, "counter": { "x": 520, "y": 240 }, "street": { "x": 700, "y": 435 } },
   "instances": {
+    "granny": { "x": 665, "y": 165, "icon": "👵", "visibleIn": ["evening"], "stateIcons": { "down": "😵", "looted": "😵", "cargo": "📦" },
+      "walk": { "seconds": 26, "points": [{"x":665,"y":165},{"x":665,"y":165},{"x":665,"y":165},{"x":740,"y":230}] } },
+    "jogger": { "x": 730, "y": 420, "icon": "🏃‍♀️", "visibleIn": ["evening"], "stateIcons": { "down": "😵", "looted": "😵", "cargo": "📦" },
+      "walk": { "seconds": 13, "points": [{"x":730,"y":420},{"x":640,"y":320},{"x":720,"y":205},{"x":885,"y":235},{"x":880,"y":400}] } },
+    "passerby": { "x": 820, "y": 120, "icon": "📷", "visibleIn": ["evening"], "stateIcons": { "down": "😵", "looted": "😵", "cargo": "📦" },
+      "walk": { "seconds": 22, "points": [{"x":820,"y":120},{"x":870,"y":160},{"x":870,"y":160},{"x":820,"y":120}] } },
+    "student": { "x": 680, "y": 390, "icon": "🎒", "visibleIn": ["evening"], "stateIcons": { "down": "😵", "looted": "😵", "cargo": "📦" },
+      "walk": { "seconds": 24, "points": [{"x":680,"y":390},{"x":610,"y":440},{"x":610,"y":440}] } },
+    "clerk": { "x": 880, "y": 330, "icon": "👔", "visibleIn": ["evening"], "stateIcons": { "down": "😵", "looted": "😵", "cargo": "📦" },
+      "walk": { "seconds": 28, "points": [{"x":880,"y":330},{"x":860,"y":460},{"x":760,"y":465},{"x":860,"y":460}] } },
     "fridge": { "x": 80, "y": 170, "icon": "🧊" },
     "grinder": { "x": 170, "y": 170, "icon": "⚙️" },
     "grill": { "x": 260, "y": 170, "icon": "🔥" },
